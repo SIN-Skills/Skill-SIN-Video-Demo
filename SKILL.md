@@ -22,20 +22,32 @@ Jedes OpenSIN-AI Produkt braucht eine kurze, eindrucksvolle Video-Demo. Dieser S
 
 ### Phase 2: Recording
 ```bash
-# Option A: asciinema (Terminal-only, leichtgewichtig)
+# Option A: script command (BUILT-IN on macOS/Linux — ALWAYS available)
+script -q demo-session.log
+# Run demo commands...
+# Ctrl+D to stop
+# Then view: cat demo-session.log
+
+# Option B: asciinema (brew install asciinema)
 asciinema rec demo.cast --overwrite
 
-# Option B: macOS screen capture (Terminal + Browser)
-screencapture -v -C -k -T 30 demo.mov
-
-# Option C: QuickTime (macOS, volle Kontrolle)
+# Option C: macOS QuickTime screen capture (full control)
 osascript -e 'tell application "QuickTime Player"
   activate
   tell document "New Screen Recording" to start
   delay 30
   tell document "New Screen Recording" to stop
 end tell'
+
+# Option D: ffmpeg avfoundation (direct screen capture, no GUI needed)
+ffmpeg -f avfoundation -i "3:0" -t 30 -c:v libx264 demo.mov
+# Note: Device "3" = screen, "0" = microphone. Check with: ffmpeg -f avfoundation -list_devices true -i ""
 ```
+
+**⚠️ Known Issues & Solutions:**
+- `screencapture -x -R` nimmt NUR auf was auf dem Bildschirm sichtbar ist. Terminal-Fenster muss positioned sein.
+- `--dry-run` Output kann extrem lang werden bei akkumulierten Konversations-Kontext. Lösung: `--demo` Mode implementieren oder Kontext vorher trimmen.
+- asciinema ist NICHT vorinstalliert. Primär `script` command nutzen (built-in).
 
 ### Phase 3: Post-Production
 ```bash
@@ -80,19 +92,32 @@ node ./index.js "Was sind die 3 stärksten Features dieses Projekts?"
 ## Quality Gates
 - [ ] Script ist exakt 30s (getestet mit Stoppuhr)
 - [ ] Terminal-Fenster ist clean (keine persönlichen Daten)
-- [ ] Antwort von Qwen ist lesbar und relevant
+- [ ] Antwort vom Produkt ist lesbar und relevant
 - [ ] Audio (falls Voiceover): klar, kein Hintergrundrauschen
 - [ ] Video-End-Card mit GitHub URL und OpenSIN-AI Logo
 - [ ] Dateigröße < 50MB für GitHub Upload
 - [ ] Format: MP4 (H.264), 1080p, 30fps
+- [ ] **NEU**: `--dry-run` vorher testen — Output darf nicht riesig sein (max 50 Zeilen)
+- [ ] **NEU**: Terminal-Fenster auf 120×40 positionieren VOR Recording
+- [ ] **NEU**: Dependency-Check vor Recording ausführen
 
 ## Dependencies
 ```bash
-# macOS
-brew install ffmpeg asciinema
+# macOS (primär: built-in tools)
+# - script (built-in) — Terminal recording
+# - screencapture (built-in) — Screenshots
+# - QuickTime (built-in) — Screen recording
 
-# Oder: Node.js screen capture
-npm install -g terminalizer
+# Optional: Install for better output
+brew install ffmpeg asciinema
+```
+
+### Dependency Pre-Check
+```bash
+echo "=== Checking recording tools ==="
+which script && echo "✅ script (terminal recording)"
+which ffmpeg && echo "✅ ffmpeg (video processing)" || echo "⚠️  ffmpeg missing - brew install ffmpeg"
+which asciinema && echo "✅ asciinema" || echo "⚠️  asciinema missing - brew install asciinema"
 ```
 
 ## Output
