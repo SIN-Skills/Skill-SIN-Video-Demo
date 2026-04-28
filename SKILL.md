@@ -48,6 +48,7 @@ ffmpeg -f avfoundation -i "3:0" -t 30 -c:v libx264 demo.mov
 - `screencapture -x -R` nimmt NUR auf was auf dem Bildschirm sichtbar ist. Terminal-Fenster muss positioned sein.
 - `--dry-run` Output kann extrem lang werden bei akkumulierten Konversations-Kontext. Lösung: `--demo` Mode implementieren oder Kontext vorher trimmen.
 - asciinema ist NICHT vorinstalliert. Primär `script` command nutzen (built-in).
+- **✅ BEST APPROACH**: Python Pillow für Frame-Generierung (reliable, scriptable, keine GUI-Abhängigkeit). 900 Frames bei 30fps ergeben 30s Video.
 
 ### Phase 3: Post-Production
 ```bash
@@ -118,6 +119,21 @@ echo "=== Checking recording tools ==="
 which script && echo "✅ script (terminal recording)"
 which ffmpeg && echo "✅ ffmpeg (video processing)" || echo "⚠️  ffmpeg missing - brew install ffmpeg"
 which asciinema && echo "✅ asciinema" || echo "⚠️  asciinema missing - brew install asciinema"
+python3 -c "from PIL import Image; print('Pillow OK')" 2>/dev/null && echo "✅ Pillow (frame generation)" || echo "⚠️  Pillow missing - pip3 install Pillow"
+```
+
+### Python Pillow Frame Generation (Recommended)
+```python
+# Generate 900 frames (30s @ 30fps) with terminal aesthetic
+from PIL import Image, ImageDraw, ImageFont
+for i in range(900):
+    t = i / 30  # seconds
+    img = Image.new("RGB", (1280, 720), (18, 18, 18))  # dark bg
+    draw = ImageDraw.Draw(img)
+    # Scene logic: title → features → CTA
+    # ... draw text with fade-in effects ...
+    img.save(f"frames/frame_{i:04d}.png")
+# Compile: ffmpeg -framerate 30 -i frames/frame_%04d.png -c:v libx264 demo.mp4
 ```
 
 ## Output
